@@ -1,0 +1,66 @@
+name: Export and Release ONNX Models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "weights.lock"
+      - "download_weights.py"
+      - "export_and_verify.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: export-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.11 and builder dependencies
+        run: |
+          uv venv .venv --python 3.11
+          uv pip install --python .venv ultralytics onnx onnxslim onnxruntime opencv-python-headless numpy
+
+      - name: Cache downloaded .pt weights
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: weights/*.pt
+          key: weights-${{ hashFiles('weights.lock') }}
+
+      - name: Download and verify weights
+        run: .venv/bin/python download_weights.py
+
+      - name: Export and verify ONNX models
+        run: |
+          mkdir -p dist_models
+          .venv/bin/python export_and_verify.py --out-dir dist_models --report dist_models/verify_report.json
+          cd dist_models
+          sha256sum yolo11s.onnx plate_v1m.onnx > SHA256SUMS
+
+      - name: Publish ONNX Release
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="models-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" \
+            dist_models/yolo11s.onnx \
+            dist_models/plate_v1m.onnx \
+            dist_models/SHA256SUMS \
+            dist_models/verify_report.json \
+            --title "ONNX Models ($TAG)" \
+            --notes "Automated ONNX export and PyTorch parity verification."

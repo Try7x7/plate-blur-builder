@@ -1,0 +1,16 @@
+{
+  "weights": [
+    {
+      "name": "plate_v1m.pt",
+      "url": "https://github.com/dsdtx/video_license_plates_blur/releases/download/model-v2.0/license-plate-finetune-v1m.pt",
+      "sha256": "c51609ece2eafdb100157afa26aaf3ad12994bbe2b44f90aef5105992eded000",
+      "source": "dsdtx/video_license_plates_blur (tag: model-v2.0)"
+    },
+    {
+      "name": "yolo11s.pt",
+      "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt",
+      "sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "source": "ultralytics/assets (tag: v8.3.0)"
+    }
+  ]
+}

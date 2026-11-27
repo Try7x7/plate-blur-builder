@@ -1,0 +1,5 @@
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+This repository (`plate-blur-builder`) uses Ultralytics (`ultralytics`, AGPL-3.0) to export ONNX models.
+See https://www.gnu.org/licenses/agpl-3.0.txt for the full license text, and THIRD_PARTY_NOTICES.md for upstream model weight notices.
